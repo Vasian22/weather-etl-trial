@@ -1,5 +1,15 @@
+PHASE 1
+
 Built a data pipeline project that collects hourly weather data (temperature, humidity, rainfall) for Chennai, Bengaluru and Mumbai from the free Open-Meteo API.
 Set up a Python virtual environment, a clear folder structure, and a .env file for credentials that stays out of GitHub.
 Runs PostgreSQL in Docker Compose, so the whole database starts with one command.
 Wrote extract.py, which turns the API's parallel lists into one row per city per hour, with timeouts and error checks.
 Issues hit: Docker engine not running, mixed-up environment variable names, and an inconsistent city spelling that would have broken the unique key.
+
+PHASE 2
+
+Created a raw_weather table in PostgreSQL with a primary key on (city, timestamp), so the database itself prevents duplicate rows.
+Wrote load.py, which inserts rows in bulk with ON CONFLICT DO UPDATE (an upsert), so the pipeline is idempotent: re-running it never creates duplicates and refreshes values if the API revises them.
+Loads each city inside a transaction, so a failure never leaves partially loaded data.
+Proved idempotency by running the load twice and checking the row counts stayed at 240 per city, with zero missing values.
+Issues hit: SQL typo (NOT_NULL), a PowerShell-only redirection problem, and a column name mismatch (temp_c vs temperature_c) between the table and the load code.

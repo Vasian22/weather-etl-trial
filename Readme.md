@@ -13,3 +13,9 @@ Wrote load.py, which inserts rows in bulk with ON CONFLICT DO UPDATE (an upsert)
 Loads each city inside a transaction, so a failure never leaves partially loaded data.
 Proved idempotency by running the load twice and checking the row counts stayed at 240 per city, with zero missing values.
 Issues hit: SQL typo (NOT_NULL), a PowerShell-only redirection problem, and a column name mismatch (temp_c vs temperature_c) between the table and the load code.
+
+PHASE 3 
+Built a staging table that filters impossible values and adds a date column, and a daily_weather_summary with average, min and max temperature and total rainfall per city per day.
+Transforms are plain SQL files that rebuild their tables each run, so they are repeatable (idempotent), like the load.
+A data quality check (hours_recorded = 24) confirmed every day is complete (30 city-days).
+Layers follow the raw, staging, summary.

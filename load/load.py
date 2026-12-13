@@ -4,14 +4,17 @@ from dotenv import load_dotenv
 from psycopg2.extras import execute_values
 
 from extract.extract import fetch_city, CITIES
+from pathlib import Path
+
+CREATE_SQL = Path(__file__).resolve().parent.parent / "sql" / "01_create_raw_weather.sql"
 
 load_dotenv()
 
 
 def get_connection():
     return psycopg2.connect(
-        host="localhost",
-        port=5433,
+        host=os.environ.get("POSTGRES_HOST", "localhost"),
+        port=int(os.environ.get("POSTGRES_PORT", "5433")),
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
@@ -33,6 +36,7 @@ def load_rows(rows):
     try:
         with conn:
             with conn.cursor() as cur:
+                cur.execute(CREATE_SQL.read_text())
                 execute_values(cur, UPSERT_SQL, rows)
     finally:
         conn.close()

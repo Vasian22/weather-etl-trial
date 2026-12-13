@@ -19,3 +19,10 @@ Built a staging table that filters impossible values and adds a date column, and
 Transforms are plain SQL files that rebuild their tables each run, so they are repeatable (idempotent), like the load.
 A data quality check (hours_recorded = 24) confirmed every day is complete (30 city-days).
 Layers follow the raw, staging, summary.
+
+PHASE 4 
+Orchestrated the pipeline with an Apache Airflow DAG (extract, load, transform) that runs daily with 2 retries and a 2-minute delay.
+Airflow runs in Docker Compose, pinned to a specific version, with its own metadata database separate from the weather data.
+Made the code container-ready by reading the database host and port from environment variables.
+The load step creates its table if missing, so the pipeline rebuilds itself from an empty database.
+Issues hit: Airflow's metadata database didn't exist, and a changed volume left the database empty.

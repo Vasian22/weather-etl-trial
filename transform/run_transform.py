@@ -1,16 +1,19 @@
 import os
+from pathlib import Path
+
 import psycopg2
 from dotenv import load_dotenv
 
 load_dotenv()
 
-SQL_FILES = ["sql/02_staging.sql", "sql/03_daily_summary.sql"]
+SQL_DIR = Path(__file__).resolve().parent.parent / "sql"
+SQL_FILES = ["02_staging.sql", "03_daily_summary.sql"]
 
 
 def run_transform():
     conn = psycopg2.connect(
-        host="localhost",
-        port=5433,
+        host=os.environ.get("POSTGRES_HOST", "localhost"),
+        port=int(os.environ.get("POSTGRES_PORT", "5433")),
         dbname=os.environ["POSTGRES_DB"],
         user=os.environ["POSTGRES_USER"],
         password=os.environ["POSTGRES_PASSWORD"],
@@ -18,10 +21,9 @@ def run_transform():
     try:
         with conn:
             with conn.cursor() as cur:
-                for path in SQL_FILES:
-                    with open(path) as f:
-                        cur.execute(f.read())
-                    print("ran", path)
+                for name in SQL_FILES:
+                    cur.execute((SQL_DIR / name).read_text())
+                    print("ran", name)
     finally:
         conn.close()
 

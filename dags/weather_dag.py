@@ -12,6 +12,7 @@ with DAG(
     start_date=datetime(2026, 12, 1),
     schedule="@daily",
     catchup=False,
+    is_paused_upon_creation=False,
     default_args=default_args,
     tags=["trial"],
 ) as dag:
